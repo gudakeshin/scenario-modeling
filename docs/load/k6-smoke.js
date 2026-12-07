@@ -175,8 +175,11 @@ export default function (data) {
       { headers: headers(data.analystToken, data.workspaceId) },
     );
   }
+  // Approve as the analyst (admin role). A workspace_memberships grant does not
+  // authorise access to non-UPSI workspaces (only owner, admin, or org members),
+  // so the separate approver token returned 403 "Workspace not found".
   const approve = http.post(`${BASE}/api/v1/scenarios/${scenarioId}/approve`, "{}", {
-    headers: headers(data.approverToken, data.workspaceId),
+    headers: headers(data.analystToken, data.workspaceId),
   });
   if (!check(approve, { "scenario approves": (r) => r.status === 200 })) {
     throw new Error(`Scenario approval failed: ${approve.status} ${approve.body}`);
