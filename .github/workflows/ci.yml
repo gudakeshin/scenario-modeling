@@ -58,6 +58,8 @@ jobs:
       - name: Block high-severity production vulnerabilities
         run: npm audit --omit=dev --audit-level=high
       - run: npx node-pg-migrate up
+      - name: Install redis-cli
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq redis-tools
       - name: Verify Redis
         run: redis-cli -u "$REDIS_URL" ping | grep -q PONG
       - run: npm run lint
