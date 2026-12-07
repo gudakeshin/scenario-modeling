@@ -2,7 +2,8 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 
 const BASE = __ENV.BASE_URL || "http://localhost:4000";
-const MODEL = open(__ENV.MODEL_FILE || "../../sample_data/Wonder_Cement_Scenario_Model_FY2025.xlsx", "b");
+// Synthetic model that passes analyst validation (see build-smoke-workbook.cjs).
+const MODEL = open(__ENV.MODEL_FILE || "./load-smoke.xlsx", "b");
 
 export const options = {
   vus: Number(__ENV.VUS || 2),
