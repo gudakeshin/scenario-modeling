@@ -512,13 +512,27 @@ test("Edge: Run unapproved scenario returns 400", async () => {
 });
 
 test("Edge: Approve with no accepted parameters returns 400", async () => {
+  // Clean bindings are auto-accepted on approve, so reject every parameter
+  // explicitly: nothing is accepted and nothing is pending to promote.
   const createRes = await agent
     .post("/api/v1/scenarios")
     .send({ nl_input: "Revenue drop 10%" })
     .expect(201);
+  const scenarioId = createRes.body.scenario_id;
+
+  const paramsRes = await agent
+    .get(`/api/v1/scenarios/${scenarioId}/parameters`)
+    .expect(200);
+  assert.ok(paramsRes.body.parameters.length > 0, "scenario should have parameters");
+  for (const p of paramsRes.body.parameters) {
+    await agent
+      .put(`/api/v1/scenarios/${scenarioId}/parameters/${p.parameter_id}`)
+      .send({ status: "rejected" })
+      .expect(200);
+  }
 
   const res = await agent
-    .post(`/api/v1/scenarios/${createRes.body.scenario_id}/approve`)
+    .post(`/api/v1/scenarios/${scenarioId}/approve`)
     .expect(400);
   assert.ok(res.body.error, "should return error about parameters");
 });
@@ -526,7 +540,7 @@ test("Edge: Approve with no accepted parameters returns 400", async () => {
 test("Concurrency: two parallel /run requests on the same scenario yield one 200 and one 409", async () => {
   const createRes = await agent
     .post("/api/v1/scenarios")
-    .send({ nl_input: "Revenue up 5%" })
+    .send({ nl_input: "Revenue increase 5%" })
     .expect(201);
   const scenario_id = createRes.body.scenario_id;
 
@@ -555,7 +569,7 @@ test("Concurrency: two parallel /run requests on the same scenario yield one 200
 test("Concurrency: two parallel /approve requests on the same scenario are idempotent", async () => {
   const createRes = await agent
     .post("/api/v1/scenarios")
-    .send({ nl_input: "Costs down 3%" })
+    .send({ nl_input: "Costs decrease 3%" })
     .expect(201);
   const scenario_id = createRes.body.scenario_id;
 
