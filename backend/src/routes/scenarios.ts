@@ -74,7 +74,7 @@ export const scenariosRouter = Router();
 const MAX_REFINEMENT_ROUNDS = Number(process.env.MAX_REFINEMENT_ROUNDS) || 2;
 
 const povSliceSchema = z.object({
-  pov: z.record(z.string().min(1)),
+  pov: z.record(z.string(), z.string().min(1)),
   metrics: z.array(z.string().min(1)).optional(),
 });
 
@@ -681,7 +681,7 @@ scenariosRouter.get("/", async (req, res) => {
 });
 
 const bulkDeleteSchema = z.object({
-  scenario_ids: z.array(z.string().uuid()).min(1).max(100),
+  scenario_ids: z.array(z.guid()).min(1).max(100),
 });
 
 /**

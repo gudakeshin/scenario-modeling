@@ -55,7 +55,7 @@ const contextExtractionSchema = z.object({
   financial_metrics: z.array(financialMetricSchema).min(1),
   competitive_landscape: z.string(),
   key_risks: z.array(z.string()).default([]),
-  benchmarks: z.record(z.string()).default({}),
+  benchmarks: z.record(z.string(), z.string()).default({}),
 });
 
 // ── Types ──

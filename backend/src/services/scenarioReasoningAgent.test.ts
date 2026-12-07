@@ -46,7 +46,7 @@ test("propose_parameters schema accepts terminal payload shape", async () => {
           direction: z.string().default("set"),
           magnitude: z.number().default(0),
           unit: z.string().default("percent"),
-          scope: z.record(z.string()).default({}),
+          scope: z.record(z.string(), z.string()).default({}),
           confidence: z.number().min(0).max(1).default(0.5),
           suggested_variable_id: z.string().optional(),
         }),

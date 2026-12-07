@@ -52,7 +52,7 @@ portfolioRouter.post(
   validateBody(
     z.object({
       label: z.string().optional(),
-      outputs: z.record(z.number()),
+      outputs: z.record(z.string(), z.number()),
     }),
   ),
   async (req, res) => {

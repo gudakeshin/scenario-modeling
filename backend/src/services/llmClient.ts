@@ -11,7 +11,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { toolInputJsonSchema } from "../utils/toolJsonSchema.js";
 import { pool } from "../db/index.js";
 import { config } from "../config.js";
 import { llmTokensUsed } from "../metrics.js";
@@ -240,7 +240,7 @@ export async function callClaudeStructured<T>(opts: {
   // only — with a bare `z.ZodType<T>`, inference can otherwise pick up a
   // nested field's *input* type (pre-`.default()`), making every defaulted
   // property look optional/undefined to callers.
-  schema: z.ZodType<T, z.ZodTypeDef, any>;
+  schema: z.ZodType<T>;
   toolName: string;
   toolDescription: string;
   maxTokens?: number;
@@ -249,7 +249,7 @@ export async function callClaudeStructured<T>(opts: {
 }): Promise<T> {
   const client = getClient();
   const model = modelForPurpose(opts.purpose ?? "other");
-  const jsonSchema = zodToJsonSchema(opts.schema, opts.toolName);
+  const jsonSchema = toolInputJsonSchema(opts.schema);
   const started = Date.now();
 
   try {
@@ -264,7 +264,7 @@ export async function callClaudeStructured<T>(opts: {
           {
             name: opts.toolName,
             description: opts.toolDescription,
-            input_schema: (jsonSchema.definitions?.[opts.toolName] ?? jsonSchema) as Anthropic.Tool.InputSchema,
+            input_schema: jsonSchema as Anthropic.Tool.InputSchema,
           },
         ],
         tool_choice: { type: "tool", name: opts.toolName },

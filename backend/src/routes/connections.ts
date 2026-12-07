@@ -285,7 +285,7 @@ connectionsRouter.post(
 );
 
 const writebackSchema = z.object({
-  scenario_id: z.string().uuid(),
+  scenario_id: z.guid(),
   measure_values: z
     .array(
       z.object({

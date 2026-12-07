@@ -4,7 +4,7 @@
  */
 
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { toolInputJsonSchema } from "../utils/toolJsonSchema.js";
 import { config } from "../config.js";
 import { pool } from "../db/index.js";
 import type { Scope } from "../middleware/workspace.js";
@@ -67,8 +67,8 @@ const proposeParametersSchema = z.object({
         direction: z.string().default("set"),
         magnitude: z.number().default(0),
         unit: z.string().default("percent"),
-        scope: z.record(z.string()).default({}),
-        member_scope: z.record(z.string()).optional(),
+        scope: z.record(z.string(), z.string()).default({}),
+        member_scope: z.record(z.string(), z.string()).optional(),
         confidence: z.number().min(0).max(1).default(0.5),
         suggested_variable_id: z.string().optional(),
         /** Magnitude↔citation provenance — which research backs this lever. */
@@ -152,9 +152,8 @@ export interface ScenarioReasoningResult {
   rejected_non_input_levers?: string[];
 }
 
-function toolSchema(name: string, schema: z.ZodTypeAny) {
-  const json = zodToJsonSchema(schema, name);
-  return (json.definitions?.[name] ?? json) as AgentTool["inputSchema"];
+function toolSchema(name: string, schema: z.ZodType) {
+  return toolInputJsonSchema(schema) as AgentTool["inputSchema"];
 }
 
 async function probeModelState(workspaceId: string): Promise<{

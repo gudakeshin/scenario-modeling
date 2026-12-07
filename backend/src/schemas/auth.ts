@@ -51,17 +51,17 @@ export const refineScenarioSchema = z.object({
 });
 
 export const compareSchema = z.object({
-  scenario_ids: z.array(z.string().uuid()).min(1).max(4),
+  scenario_ids: z.array(z.guid()).min(1).max(4),
 });
 
 export const shareSchema = z.object({
-  scenario_id: z.string().uuid(),
-  shared_with: z.string().uuid(),
+  scenario_id: z.guid(),
+  shared_with: z.guid(),
   permission: z.enum(["view", "edit"]).optional(),
 });
 
 export const createSessionSchema = z.object({
-  scenario_id: z.string().uuid(),
+  scenario_id: z.guid(),
 });
 
 export const followUpSchema = z.object({
@@ -73,7 +73,7 @@ export const updateParameterSchema = z
     scenario_value: z.coerce.number().finite().optional(),
     status: z.enum(["pending", "accepted", "rejected", "modified"]).optional(),
     override_reason: z.string().max(1000).optional(),
-    owner_user_id: z.string().uuid().nullable().optional(),
+    owner_user_id: z.guid().nullable().optional(),
     source_citation: z.string().max(2000).nullable().optional(),
     rationale: z.string().max(4000).nullable().optional(),
     effective_from: z.string().date().nullable().optional(),
@@ -186,7 +186,7 @@ export const driverTreeSchema = z.object({
 
 export const fidelityAuditSchema = z.object({
   /** Optional P&L override; otherwise uses latest simulation aggregate. */
-  pl: z.record(z.number()).optional(),
+  pl: z.record(z.string(), z.number()).optional(),
 });
 
 export const applyLeverSchema = z.object({

@@ -49,7 +49,7 @@ const updateSchema = z.object({
 });
 
 const memberSchema = z.object({
-  user_id: z.string().uuid(),
+  user_id: z.guid(),
   org_role: z.enum(["owner", "admin", "member"]).default("member"),
 });
 
@@ -58,8 +58,8 @@ const roleSchema = z.object({
 });
 
 const attachSchema = z.object({
-  workspace_id: z.string().uuid(),
-  organization_id: z.string().uuid().nullable(),
+  workspace_id: z.guid(),
+  organization_id: z.guid().nullable(),
 });
 const tradingWindowSchema = z
   .object({

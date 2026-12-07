@@ -40,7 +40,7 @@ export const messageMetadataSchema = z
         }),
       )
       .optional(),
-    previewPl: z.record(z.number()).optional(),
+    previewPl: z.record(z.string(), z.number()).optional(),
     previewReconciliation: z
       .object({
         reconciled: z.boolean(),
@@ -62,15 +62,15 @@ export const messageMetadataSchema = z
 export const createConversationSchema = z.object({
   /** Optional client-generated id — the frontend creates real UUIDs up front so
    *  local and persisted conversation ids never need remapping after create. */
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   title: z.string().trim().min(1).max(255).default("New scenario"),
-  scenario_id: z.string().uuid().optional(),
+  scenario_id: z.guid().optional(),
   session_id: z.string().min(1).max(255).optional(),
 });
 
 export const updateConversationSchema = z.object({
   title: z.string().trim().min(1).max(255).optional(),
-  scenario_id: z.string().uuid().nullable().optional(),
+  scenario_id: z.guid().nullable().optional(),
   session_id: z.string().min(1).max(255).nullable().optional(),
 });
 

@@ -36,7 +36,7 @@ function handleConvError(e: unknown, res: import("express").Response) {
 }
 
 const bulkDeleteSchema = z.object({
-  conversation_ids: z.array(z.string().uuid()).min(1).max(200),
+  conversation_ids: z.array(z.guid()).min(1).max(200),
 });
 
 // ── Bulk delete (before /:id) ──

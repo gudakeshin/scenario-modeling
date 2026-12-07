@@ -34,7 +34,7 @@ const governanceSchema = z.object({
   nature_of_upsi: z.string().max(500).nullable().optional(),
 });
 const workspaceMemberSchema = z.object({
-  user_id: z.string().uuid(),
+  user_id: z.guid(),
   access_reason: z.string().min(3).max(500),
 });
 

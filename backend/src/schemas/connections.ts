@@ -12,7 +12,7 @@ export const createConnectionSchema = z.object({
   name: z.string().trim().min(1).max(200),
   base_url: baseUrlSchema,
   auth_kind: z.enum(["oauth2_client_credentials", "api_key"]),
-  auth_public: z.record(z.unknown()).default({}),
+  auth_public: z.record(z.string(), z.unknown()).default({}),
   /** Client secret or API key — encrypted at rest, never echoed. */
   secret: z.string().min(1),
 });
@@ -21,7 +21,7 @@ export const updateConnectionSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   base_url: baseUrlSchema.optional(),
   auth_kind: z.enum(["oauth2_client_credentials", "api_key"]).optional(),
-  auth_public: z.record(z.unknown()).optional(),
+  auth_public: z.record(z.string(), z.unknown()).optional(),
   /** Omit to keep existing secret. */
   secret: z.string().min(1).optional(),
 });
@@ -31,14 +31,14 @@ export const testConnectionSchema = z.object({
   provider: z.enum(["sap_sac", "anaplan", "oracle_pbcs", "mock"]),
   base_url: baseUrlSchema,
   auth_kind: z.enum(["oauth2_client_credentials", "api_key"]),
-  auth_public: z.record(z.unknown()).default({}),
+  auth_public: z.record(z.string(), z.unknown()).default({}),
   secret: z.string().min(1),
 });
 
 export const importModelSchema = z.object({
   fact_query: z
     .object({
-      filters: z.record(z.array(z.string())).optional(),
+      filters: z.record(z.string(), z.array(z.string())).optional(),
       pageSize: z.number().int().positive().max(5000).optional(),
       versionMemberId: z.string().optional(),
       timeMemberIds: z.array(z.string()).optional(),

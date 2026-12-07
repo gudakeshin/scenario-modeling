@@ -64,9 +64,9 @@ const llmParseResponseSchema = z.object({
     direction: z.string(),
     magnitude: z.number().default(0),
     unit: z.string().default("percent"),
-    scope: z.record(z.string()).default({}),
+    scope: z.record(z.string(), z.string()).default({}),
     /** Dimension id → member id for dimensional models (e.g. { region: "emea" }). */
-    member_scope: z.record(z.string()).optional(),
+    member_scope: z.record(z.string(), z.string()).optional(),
     confidence: z.number().min(0).max(1).default(0.5),
     suggested_variable_id: z.string().optional(),
   })).default([]),

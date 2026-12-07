@@ -46,8 +46,8 @@ const modelSchemaZ = z.object({
     granularity: z.enum(["monthly", "quarterly"]).default("quarterly"),
     periods: z.number().default(4),
     columns: z.array(z.string()).default([]),
-  }).default({}),
-  baseValues: z.record(z.number()).default({}),
+  }).default({ granularity: "quarterly", periods: 4, columns: [] }),
+  baseValues: z.record(z.string(), z.number()).default({}),
 });
 
 interface ModelSchemaLever {
