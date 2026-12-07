@@ -248,7 +248,9 @@ export async function runAttribution(
 
   if (opts?.reason) {
     const { reasonAttribution } = await import("./driverReasoningAgent.js");
-    result = await reasonAttribution(result);
+    const { resolveScenarioCurrency } = await import("./narrativeService.js");
+    const { symbol, unit } = await resolveScenarioCurrency(scenarioId);
+    result = await reasonAttribution(result, { symbol, unit });
   }
 
   await pool.query(

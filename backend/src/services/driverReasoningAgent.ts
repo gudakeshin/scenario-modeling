@@ -143,6 +143,10 @@ export async function reasonDriverTree(
     scenarioAbs: Record<string, number>;
     modelInputIds: string[];
     modelOutputIds: string[];
+    /** e.g. "₹" — every value in this tree is already in that currency. */
+    currencySymbol?: string;
+    /** e.g. "Crore" — every value in this tree is already expressed in this scale. */
+    currencyUnit?: string;
   },
 ): Promise<DriverTreeResult & { rationale?: string; grouping?: Array<{ category: string; member_ids: string[]; rationale?: string }>; reconciliation?: DriverReconciliation }> {
   if (!getApiKey()) {
@@ -158,6 +162,13 @@ export async function reasonDriverTree(
     ...opts.modelOutputIds,
     ...collectLeafIds(deterministic.root),
   ]);
+
+  // Every number in deterministic_tree/scenario_values is already in this
+  // currency and scale — without saying so, the LLM invents its own (e.g.
+  // writing "$299.13M" for a ₹299.13 Crore figure, a 100x understatement).
+  const unitNote = opts.currencyUnit
+    ? ` All figures are already in ${opts.currencySymbol ?? ""}${opts.currencyUnit} — restate them with that exact currency and unit in any rationale text; never convert or invent a different one (no $, no Million/Billion/Lakh).`
+    : "";
 
   try {
     const review = await callClaudeStructured({
@@ -177,12 +188,13 @@ Rules:
   though FP&A commentary usually states costs as positive numbers.
 - Preserve the root target metric id and value.
 - Prefer clear FP&A groupings over mechanical dependency dumps.
-- Include brief rationale on non-leaf nodes when helpful.`,
+- Include brief rationale on non-leaf nodes when helpful.${unitNote}`,
       userMessage: JSON.stringify({
         target_metric: deterministic.target_metric,
         deterministic_tree: deterministic.root,
         known_variables: [...allowedLeaves],
         scenario_values: opts.scenarioAbs,
+        ...(opts.currencyUnit ? { currency: opts.currencySymbol, unit: opts.currencyUnit } : {}),
       }),
     });
 
@@ -224,8 +236,16 @@ Rules:
 /** Add per-bar rationale / groupings without changing Shapley contributions. */
 export async function reasonAttribution(
   result: AttributionResult,
+  currency?: { symbol?: string; unit?: string },
 ): Promise<AttributionResult & { driver_groups?: Array<{ category: string; variable_ids: string[]; rationale?: string }>; rationale?: string }> {
   if (!getApiKey()) return result;
+
+  // total_delta and every bar's contribution are already in this currency and
+  // scale — without saying so, the LLM invents its own unit in the rationale
+  // text (e.g. "$299.13M" for a ₹299.13 Crore figure, a 100x understatement).
+  const unitNote = currency?.unit
+    ? ` Every figure above is already in ${currency.symbol ?? ""}${currency.unit} — restate it with that exact currency and unit in your rationale text; never convert or invent a different one (no $, no Million/Billion/Lakh).`
+    : "";
 
   try {
     const review = await callClaudeStructured({
@@ -235,11 +255,12 @@ export async function reasonAttribution(
       schema: attributionReasonSchema,
       maxTokens: 2000,
       system: `Explain driver attribution bars in concise FP&A language.
-Do NOT change contribution numbers. Group related levers when helpful.`,
+Do NOT change contribution numbers. Group related levers when helpful.${unitNote}`,
       userMessage: JSON.stringify({
         target_metric: result.target_metric,
         total_delta: result.total_delta,
         bars: result.bars,
+        ...(currency?.unit ? { currency: currency.symbol, unit: currency.unit } : {}),
       }),
     });
 

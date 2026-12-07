@@ -391,10 +391,14 @@ export async function runDriverTree(
 
   if (opts?.reason) {
     const { reasonDriverTree } = await import("./driverReasoningAgent.js");
+    const { resolveScenarioCurrency } = await import("./narrativeService.js");
+    const { symbol, unit } = await resolveScenarioCurrency(scenarioId);
     return reasonDriverTree(tree, {
       scenarioAbs,
       modelInputIds: model.inputs.map((i) => i.id),
       modelOutputIds: model.outputIds,
+      currencySymbol: symbol,
+      currencyUnit: unit,
     });
   }
 

@@ -669,6 +669,12 @@ export async function extractWorkbookArtifact(buffer: Buffer): Promise<WorkbookA
      * which would otherwise shadow the real header row beneath it.
      */
     const headerTextsByCol = new Map<number, string[]>();
+    /**
+     * Numeric cells per column. A roll-up column must hold numbers: without
+     * this, a label column whose first data row reads "Stores at start of
+     * year" matches the header regex and every row binds to its label text.
+     */
+    const numericCountByCol = new Map<number, number>();
 
     sheet.eachRow((row, rowNumber) => {
       maxCol = Math.max(maxCol, row.cellCount || 0);
@@ -775,6 +781,7 @@ export async function extractWorkbookArtifact(buffer: Buffer): Promise<WorkbookA
         const numericLike = parseNumericLike(raw);
         if (numericLike != null) {
           numericCells++;
+          numericCountByCol.set(colIdx, (numericCountByCol.get(colIdx) ?? 0) + 1);
           numericByCol.set(colIdx, { value: numericLike, cell: cell.address, isFormula: Boolean(formula) });
           if (firstNumValue == null) {
             firstNumValue = numericLike;
@@ -967,6 +974,7 @@ export async function extractWorkbookArtifact(buffer: Buffer): Promise<WorkbookA
 
     for (const [colIdx, texts] of [...headerTextsByCol].sort((a, b) => a[0] - b[0])) {
       if (aggregateColIdx != null) break;
+      if ((numericCountByCol.get(colIdx) ?? 0) === 0) continue;
       const match = texts.find(
         (text) =>
           AGG_COL_REGEX.test(text) &&

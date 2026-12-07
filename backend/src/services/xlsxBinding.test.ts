@@ -218,6 +218,24 @@ test("headline outputs read the workbook's own total column", async () => {
   assert.strictEqual(periods.length, 3, "the total column is not itself a period");
 });
 
+test("a label reading like a total header does not make the label column the roll-up", async () => {
+  // Croma Store_Network shape: the first data label sits in row 3, inside the
+  // header scan, and "year" matches the aggregate-header regex.
+  const wb = new ExcelJS.Workbook();
+  const s = wb.addWorksheet("Store_Network");
+  s.addRow(["Metric", "FY25", "FY24"]);
+  s.addRow(["STORE NETWORK", "", ""]);
+  s.addRow(["Stores at start of year", 552, 510]);
+  s.addRow(["Net new store openings", 45, 42]);
+  s.getCell("B5").value = { formula: "B3+B4", result: 597 };
+  s.getCell("A5").value = "Stores at end of year";
+  const graph = await extractWorkbookGraph(await toBuffer(wb));
+  const end = (graph.outputCandidates || []).find((c) => c.cell === "B5");
+  assert.ok(end, "stores-at-end output candidate");
+  assert.strictEqual(end!.aggregateCell, undefined, "label column A must not be read as the total");
+  assert.strictEqual(graph.sheets["Store_Network"].aggregateColIndex, undefined);
+});
+
 test("evaluatePeriods leaves formula-backed cells as formulas", async () => {
   const graph = await extractWorkbookGraph(await toBuffer(buildTwoBlockWorkbook()));
   const build = XlsxModelRuntime.build(graph, buildFallbackModelSchema(graph, "Two Block"));
