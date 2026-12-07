@@ -360,7 +360,7 @@ export async function runMonteCarlo(config: MonteCarloConfig): Promise<MonteCarl
 
   monteCarloIterations.inc(requestedIterations);
   for (let i = 0; i < requestedIterations; i++) {
-    const absVals: Record<string, number> = { ...deterministicAbs };
+    const absVals: Record<string, number> = Object.assign(Object.create(null), deterministicAbs);
     const sampledDimensionalOverrides: DimensionalOverride[] = [];
 
     // Correlated block first (consumes one normal draw per correlated var)

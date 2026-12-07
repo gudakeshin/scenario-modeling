@@ -9,6 +9,7 @@
  * TTL is unified via config.SESSION_TTL_MS.
  */
 
+import { randomBytes } from "node:crypto";
 import { pool } from "../db/index.js";
 import { config } from "../config.js";
 import { parseScenario, toTypedDelta } from "./parser.js";
@@ -35,7 +36,7 @@ export interface Session {
 const SESSION_TTL_MS = config.SESSION_TTL_MS;
 
 function generateSessionId(): string {
-  return "sess_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return "sess_" + randomBytes(24).toString("base64url");
 }
 
 function rowToStored(row: {

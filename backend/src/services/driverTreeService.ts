@@ -62,7 +62,7 @@ function round2(n: number): number {
 }
 
 function toId(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").split("_").filter(Boolean).join("_");
 }
 
 function normalizeCellRef(ref: string): string {

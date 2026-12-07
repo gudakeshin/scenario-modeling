@@ -125,7 +125,7 @@ export function toTypedDelta(p: ParsedParameter): { value: number; delta_type: D
   }
 
   const absMag = Math.abs(magnitude);
-  let signed = absMag;
+  let signed: number;
   if (DECREASE_DIRECTION_RE.test(direction)) signed = -absMag;
   else if (INCREASE_DIRECTION_RE.test(direction)) signed = absMag;
   else if (magnitude < 0) signed = -absMag;
@@ -449,7 +449,7 @@ function looksAmbiguous(nlInput: string, parsed: ParseResult): boolean {
     /\b(tougher|softer|weaker|stronger|pressure|headwind|tailwind|uncertain|maybe|somewhat)\b/i.test(
       nlInput,
     ) &&
-    !/\d+(?:\.\d+)?\s*%/.test(nlInput)
+    !/\b\d+(?:\.\d+)?\s*%/.test(nlInput)
   ) {
     return true;
   }
@@ -540,12 +540,12 @@ async function ensureProbingQuestions(
 // ── Minimal heuristic fallback (no hardcoded business scenarios) ──
 
 const PCT_PATTERNS = [
-  /(\w[\w\s]*?)\s+(?:increase|rise|grow|go\s*up)s?\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
-  /(\w[\w\s]*?)\s+(?:decrease|decline|drop|fall|go\s*down|cut|reduce)s?\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
-  /(\d+(?:\.\d+)?)\s*%\s+(?:increase|rise|growth)\s+(?:in\s+)?(\w[\w\s]*)/gi,
-  /(\d+(?:\.\d+)?)\s*%\s+(?:decrease|decline|drop|reduction|cut)\s+(?:in\s+)?(\w[\w\s]*)/gi,
-  /(?:increase|raise|boost|grow)\s+(\w[\w\s]*?)\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
-  /(?:decrease|reduce|cut|lower)\s+(\w[\w\s]*?)\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
+  /(\w+(?:\s+\w+)*?)\s+(?:increase|rise|grow|go\s*up)s?\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
+  /(\w+(?:\s+\w+)*?)\s+(?:decrease|decline|drop|fall|go\s*down|cut|reduce)s?\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
+  /(\d+(?:\.\d+)?)\s*%\s+(?:increase|rise|growth)\s+(?:in\s+)?(\w+(?:\s+\w+)*)/gi,
+  /(\d+(?:\.\d+)?)\s*%\s+(?:decrease|decline|drop|reduction|cut)\s+(?:in\s+)?(\w+(?:\s+\w+)*)/gi,
+  /(?:increase|raise|boost|grow)\s+(\w+(?:\s+\w+)*?)\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
+  /(?:decrease|reduce|cut|lower)\s+(\w+(?:\s+\w+)*?)\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*%/gi,
 ];
 
 /**

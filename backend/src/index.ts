@@ -129,7 +129,7 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "scenario-modeling-api" });
 });
 
-app.get("/ready", async (_req, res) => {
+app.get("/ready", apiLimiter, async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     res.json({ status: "ready" });
@@ -154,7 +154,7 @@ app.get("/metrics", metricsAuth, async (_req, res) => {
 
 app.use("/api/v1/auth", authLimiter, authRouter);
 // Short-lived signed-token endpoint for Puppeteer print rendering.
-app.use("/api/v1/board-pack-print", boardPackPrintRouter);
+app.use("/api/v1/board-pack-print", apiLimiter, boardPackPrintRouter);
 
 // All other API routes require authentication and an active workspace scope
 app.use("/api/v1", authenticate, resolveWorkspace, apiLimiter);

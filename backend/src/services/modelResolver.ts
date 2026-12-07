@@ -318,7 +318,9 @@ export function resolveOverridesToAbsolute(
       .resolveInputId;
     return (typeof resolver === "function" ? resolver.call(model, id) : undefined) ?? id;
   };
-  const absolute: Record<string, number> = {};
+  // Null-prototype map: variable ids come from user-supplied overrides, so a
+  // "__proto__" key must become an ordinary property, not a prototype swap.
+  const absolute: Record<string, number> = Object.create(null);
   const unresolved: string[] = [];
 
   for (const raw of overrides) {

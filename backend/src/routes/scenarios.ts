@@ -965,9 +965,9 @@ scenariosRouter.post("/:id/pov-slice", validateBody(povSliceSchema), async (req,
       }
     }
 
-    const breakdowns: Record<string, Record<string, Record<string, number>>> = {};
+    const breakdowns: Record<string, Record<string, Record<string, number>>> = Object.create(null);
     for (const metric of metrics) {
-      breakdowns[metric] = {};
+      breakdowns[metric] = Object.create(null);
       for (const dimension of def.dimensions) {
         if (dimension.type === "version") continue;
         const selected = pov[dimension.id];

@@ -130,7 +130,7 @@ export function computeTornado(
     let low: number;
     let high: number;
     let absoluteStep = false;
-    let swingUnit: SwingUnit = "relative";
+    let swingUnit: SwingUnit;
     let stepSize: number | undefined;
 
     if (scenarioVal === 0) {
@@ -225,7 +225,7 @@ export function computeTornadoDimensional(
     let low: number;
     let high: number;
     let absoluteStep = false;
-    let swingUnit: SwingUnit = "relative";
+    let swingUnit: SwingUnit;
     let stepSize: number | undefined;
 
     if (scenarioVal === 0) {

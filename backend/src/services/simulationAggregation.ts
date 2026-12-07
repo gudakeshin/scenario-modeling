@@ -19,10 +19,6 @@ export interface AggregatePeriodPlResult {
   warnings: string[];
 }
 
-function isFiniteNumber(n: unknown): n is number {
-  return typeof n === "number" && Number.isFinite(n);
-}
-
 function varMeta(modelDef: ModelDefinition, id: string): ModelVariable | undefined {
   return modelDef.variables.find((v) => v.id === id);
 }

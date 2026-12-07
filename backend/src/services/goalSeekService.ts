@@ -112,7 +112,7 @@ export function computeGoalSeek(
   if (lo > hi) [lo, hi] = [hi, lo];
 
   let iterations = 0;
-  let method: GoalSeekResult["diagnostics"]["method"] = "none";
+  let method: GoalSeekResult["diagnostics"]["method"];
   let converged = false;
   let solved: number | null = null;
   let lastError = Infinity;

@@ -95,7 +95,7 @@ export function isExplicitLeverChange(nlInput: string): boolean {
   const input = nlInput.trim();
   const hasNumeric =
     /\b\d+(?:\.\d+)?\s*%/.test(input) ||
-    /\bset\s+[\w\s]+\s+to\s+-?\d+/i.test(input) ||
+    /\bset\s+(?:\w+\s+)+?to\s+-?\d+/i.test(input) ||
     /\b(?:by\s+)?\d+(?:\.\d+)?\b/.test(input);
   if (!hasNumeric) return false;
 

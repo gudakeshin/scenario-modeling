@@ -221,11 +221,6 @@ export async function getAgentReadiness(workspaceId: string): Promise<AgentReadi
   };
 }
 
-async function hasValidatedModel(workspaceId: string): Promise<boolean> {
-  const r = await getAgentReadiness(workspaceId);
-  return r.model_validated;
-}
-
 /**
  * Collect allowed INPUT lever ids for the workspace (never calculated outputs).
  */

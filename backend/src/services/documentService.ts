@@ -86,8 +86,8 @@ async function extractText(
       return { text, parser: "llamaparse" };
     } catch (e) {
       logger.warn(
-        { detail: (e as Error).message },
-        `[Documents] LlamaParse failed for ${filename}, falling back to local extract:`,
+        { detail: (e as Error).message, filename },
+        "[Documents] LlamaParse failed; falling back to local extract",
       );
     }
   }
@@ -366,7 +366,7 @@ export async function processDocument(
         }) as string[][];
         searchText = tabularToSearchText(tabularArtifact, records);
       } catch (e) {
-        logger.warn({ err: e }, `[Documents] CSV structural parse failed for ${originalFilename}`);
+        logger.warn({ err: e, filename: originalFilename }, "[Documents] CSV structural parse failed");
         searchText = buffer.toString("utf-8");
         tabularArtifact = {
           artifact_version: ARTIFACT_VERSION,
@@ -473,8 +473,8 @@ export async function processDocument(
       }
     } catch (e) {
       logger.warn(
-        { detail: (e as Error).message },
-        `[Documents] Embedding failed for ${originalFilename} — keyword search still available:`,
+        { detail: (e as Error).message, filename: originalFilename },
+        "[Documents] Embedding failed; keyword search still available",
       );
     }
 

@@ -146,7 +146,7 @@ const LABEL_MATCH_THRESHOLD = 0.25;
 const MAX_INERT_PROBES = 25;
 
 function toId(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, "_").split("_").filter(Boolean).join("_");
 }
 
 export function parseCellRef(ref: string): { row: number; col: number } | null {

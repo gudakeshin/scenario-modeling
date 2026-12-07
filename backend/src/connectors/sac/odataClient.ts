@@ -27,6 +27,19 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** Strip credentials and query string (may carry tokens) before logging a URL. */
+function redactUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    u.username = "";
+    u.password = "";
+    u.search = "";
+    return u.toString();
+  } catch {
+    return "<invalid-url>";
+  }
+}
+
 export class ODataClient {
   private auth: ConnectorAuth;
   private fetchImpl: FetchLike;
@@ -119,7 +132,7 @@ export class ODataClient {
         const backoff = Number.isFinite(retryAfter) && retryAfter > 0
           ? retryAfter * 1000
           : Math.min(1000 * 2 ** attempt, 15_000);
-        logger.warn({ status: res.status, attempt, url }, "SAC request retry");
+        logger.warn({ status: res.status, attempt, url: redactUrl(url) }, "SAC request retry");
         await sleep(backoff);
         lastErr = new Error(`SAC HTTP ${res.status}`);
         continue;
@@ -177,7 +190,7 @@ export class ODataClient {
       const nextLink = data["@odata.nextLink"];
       if (value.length > 0 && !nextLink && value.length >= this.defaultPageSize) {
         logger.warn(
-          { url: currentUrl, pageSize: value.length },
+          { url: redactUrl(currentUrl), pageSize: value.length },
           "SAC page may be truncated (no nextLink)",
         );
       }
