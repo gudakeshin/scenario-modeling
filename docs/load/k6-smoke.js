@@ -133,6 +133,15 @@ export function setup() {
   if (!check(context, { "context builds": (r) => r.status === 201 })) {
     throw new Error(`Context build failed: ${context.status} ${context.body}`);
   }
+  // Analyst validation gates simulation: the runtime must prove a baseline
+  // evaluation before validation_status becomes "ready".
+  const validate = http.post(`${BASE}/api/v1/context/model/validate`, "{}", {
+    headers: headers(analyst.token, workspaceId),
+    timeout: "5m",
+  });
+  if (!check(validate, { "model validates": (r) => r.status === 200 && r.json("validation_status") === "ready" })) {
+    throw new Error(`Model validation failed: ${validate.status} ${validate.body}`);
+  }
   const modelResponse = http.get(`${BASE}/api/v1/context/model`, {
     headers: headers(analyst.token, workspaceId),
   });
