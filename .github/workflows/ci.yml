@@ -70,6 +70,9 @@ jobs:
         uses: grafana/setup-k6-action@v1
       - name: Run upload-to-simulation load smoke
         env:
+          # The API only listens when NODE_ENV is not "test" (backend/src/index.ts),
+          # so the job-level test env would leave the health check waiting forever.
+          NODE_ENV: development
           ANALYST_EMAIL: dev@example.com
           ANALYST_PASSWORD: ci-seed-admin-password
           APPROVER_EMAIL: ci-load-approver@example.com
