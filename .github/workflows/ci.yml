@@ -80,6 +80,9 @@ jobs:
           VUS: "1"
           ITERATIONS: "1"
         run: |
+          # The shared Redis still holds auth rate-limit counters from the backend
+          # unit and e2e tests (NODE_ENV=test), which made login return 429.
+          redis-cli -u "$REDIS_URL" FLUSHDB
           npm start > "$RUNNER_TEMP/scenario-modeling-api.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
